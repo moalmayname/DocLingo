@@ -111,4 +111,24 @@
     <string name="cache_cleared_toast">تم مسح ذاكرة الترجمة المؤقتة</string>
     <string name="about_section">عن التطبيق</string>
     <string name="about_description">مترجم PDF و CBZ يعمل بدون إنترنت بالكامل ويدعم خمس لغات فقط: العربية، الإنجليزية، الإسبانية، الكورية، واليابانية.</string>
+
+    <!-- v0.2 On-Device AI Mode (Gemma 4 E2B via LiteRT-LM) -->
+    <string name="engine_section">محرك القراءة والترجمة</string>
+    <string name="engine_fast_title">الوضع السريع الخفيف (ML Kit + Tesseract)</string>
+    <string name="engine_fast_desc">سرعة فورية على أي هاتف دون إنترنت (~30 ميجابايت لكل لغة).</string>
+    <string name="engine_ai_title">وضع الذكاء الاصطناعي (Gemma 4 E2B محلي)</string>
+    <string name="engine_ai_desc">نموذج لغوي بصري مفتوح المصدر (Apache 2.0) لقراءة أدق للمانجا و PDF وترجمة سياقية احترافية.</string>
+    <string name="engine_badge_fast">الوضع السريع</string>
+    <string name="engine_badge_ai">ذكاء • Gemma 4</string>
+    <string name="source_ai_gemma4">رؤية Gemma 4</string>
+    <string name="ai_model_card_title">نموذج الذكاء الاصطناعي المحلي — Gemma 4 E2B</string>
+    <string name="ai_model_card_subtitle">نموذج بصري وترجمة مفتوح المصدر مجاني (~2.31 جيجابايت، يدعم استكمال التنزيل). يعمل 100% بدون إنترنت عبر LiteRT-LM.</string>
+    <string name="ai_model_download">تنزيل (~2.3 GB)</string>
+    <string name="ai_model_resume">استكمال التنزيل</string>
+    <string name="ai_model_import">استيراد ملف .litertlm</string>
+    <string name="ai_model_importing">جارٍ استيراد النموذج…</string>
+    <string name="ai_model_ready_status">مثبّت وجاهز بدون إنترنت</string>
+    <string name="ai_model_missing_banner">نموذج الذكاء الاصطناعي Gemma 4 E2B غير مثبّت بعد. قم بتنزيله أو استيراده من الحزم غير المتصلة، أو بدّل إلى الوضع السريع.</string>
+    <string name="ai_model_open_packs">تثبيت النموذج</string>
+    <string name="ai_model_download_progress">%1$s / %2$s (%3$d%%)</string>
 </resources>

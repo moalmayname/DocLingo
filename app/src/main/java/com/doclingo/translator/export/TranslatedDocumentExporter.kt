@@ -16,6 +16,7 @@ import com.doclingo.translator.model.OverlayStyle
 import com.doclingo.translator.model.ReadingDirection
 import com.doclingo.translator.model.SupportedLanguage
 import com.doclingo.translator.model.TranslatedPage
+import com.doclingo.translator.model.TranslationEngineMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
@@ -50,6 +51,7 @@ class TranslatedDocumentExporter(
         sourceLanguage: SupportedLanguage,
         targetLanguage: SupportedLanguage,
         readingDirection: ReadingDirection,
+        engineMode: TranslationEngineMode,
         overlayStyle: OverlayStyle,
         overlayOpacity: Float,
         forceOcrOnPdf: Boolean,
@@ -68,6 +70,7 @@ class TranslatedDocumentExporter(
                 sourceLanguage = sourceLanguage,
                 targetLanguage = targetLanguage,
                 readingDirection = readingDirection,
+                engineMode = engineMode,
                 overlayStyle = overlayStyle,
                 overlayOpacity = overlayOpacity,
                 forceOcrOnPdf = forceOcrOnPdf,
@@ -80,6 +83,7 @@ class TranslatedDocumentExporter(
                 sourceLanguage = sourceLanguage,
                 targetLanguage = targetLanguage,
                 readingDirection = readingDirection,
+                engineMode = engineMode,
                 forceOcrOnPdf = forceOcrOnPdf,
                 onProgress = onProgress
             )
@@ -90,6 +94,7 @@ class TranslatedDocumentExporter(
                 sourceLanguage = sourceLanguage,
                 targetLanguage = targetLanguage,
                 readingDirection = readingDirection,
+                engineMode = engineMode,
                 overlayStyle = overlayStyle,
                 overlayOpacity = overlayOpacity,
                 forceOcrOnPdf = forceOcrOnPdf,
@@ -105,6 +110,7 @@ class TranslatedDocumentExporter(
         sourceLanguage: SupportedLanguage,
         targetLanguage: SupportedLanguage,
         readingDirection: ReadingDirection,
+        engineMode: TranslationEngineMode,
         overlayStyle: OverlayStyle,
         overlayOpacity: Float,
         forceOcrOnPdf: Boolean,
@@ -124,6 +130,7 @@ class TranslatedDocumentExporter(
                         sourceLanguage = sourceLanguage,
                         targetLanguage = targetLanguage,
                         readingDirection = readingDirection,
+                        engineMode = engineMode,
                         forceOcrOnPdf = forceOcrOnPdf,
                         preRenderedBitmap = bitmap
                     )
@@ -163,6 +170,7 @@ class TranslatedDocumentExporter(
         sourceLanguage: SupportedLanguage,
         targetLanguage: SupportedLanguage,
         readingDirection: ReadingDirection,
+        engineMode: TranslationEngineMode,
         forceOcrOnPdf: Boolean,
         onProgress: (ExportProgress) -> Unit
     ) {
@@ -212,6 +220,7 @@ class TranslatedDocumentExporter(
                     sourceLanguage = sourceLanguage,
                     targetLanguage = targetLanguage,
                     readingDirection = readingDirection,
+                    engineMode = engineMode,
                     forceOcrOnPdf = forceOcrOnPdf
                 )
 
@@ -271,6 +280,7 @@ class TranslatedDocumentExporter(
         sourceLanguage: SupportedLanguage,
         targetLanguage: SupportedLanguage,
         readingDirection: ReadingDirection,
+        engineMode: TranslationEngineMode,
         overlayStyle: OverlayStyle,
         overlayOpacity: Float,
         forceOcrOnPdf: Boolean,
@@ -289,6 +299,7 @@ class TranslatedDocumentExporter(
                         sourceLanguage = sourceLanguage,
                         targetLanguage = targetLanguage,
                         readingDirection = readingDirection,
+                        engineMode = engineMode,
                         forceOcrOnPdf = forceOcrOnPdf,
                         preRenderedBitmap = sourceBitmap
                     )

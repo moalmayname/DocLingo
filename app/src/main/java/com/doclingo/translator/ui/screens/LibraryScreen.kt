@@ -17,6 +17,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Description
@@ -25,6 +27,7 @@ import androidx.compose.material.icons.filled.OfflinePin
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +46,7 @@ import com.doclingo.translator.R
 import com.doclingo.translator.model.DocumentType
 import com.doclingo.translator.model.RecentDocument
 import com.doclingo.translator.model.SupportedLanguage
+import com.doclingo.translator.model.TranslationEngineMode
 import com.doclingo.translator.ui.MainUiState
 import com.doclingo.translator.ui.components.LanguagePickerBar
 import com.doclingo.translator.ui.theme.OfflineGreen
@@ -57,6 +61,7 @@ fun LibraryScreen(
     onSourceSelected: (SupportedLanguage) -> Unit,
     onTargetSelected: (SupportedLanguage) -> Unit,
     onSwapLanguages: () -> Unit,
+    onEngineModeSelected: (TranslationEngineMode) -> Unit,
     onManagePacks: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -97,6 +102,39 @@ fun LibraryScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
+                    }
+
+                    // Engine quick switcher: Fast Mode vs AI Gemma 4
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        FilterChip(
+                            selected = uiState.engineMode == TranslationEngineMode.FAST_LITE,
+                            onClick = { onEngineModeSelected(TranslationEngineMode.FAST_LITE) },
+                            label = { Text(stringResource(R.string.engine_badge_fast)) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Default.Bolt,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                        FilterChip(
+                            selected = uiState.engineMode == TranslationEngineMode.AI_GEMMA4_VISION,
+                            onClick = { onEngineModeSelected(TranslationEngineMode.AI_GEMMA4_VISION) },
+                            label = { Text(stringResource(R.string.engine_badge_ai)) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Default.AutoAwesome,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
                     }
 
                     LanguagePickerBar(

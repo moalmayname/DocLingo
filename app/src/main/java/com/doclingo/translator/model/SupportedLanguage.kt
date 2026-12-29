@@ -12,7 +12,7 @@ enum class SupportedLanguage(
     val code: String,
     val mlKitCode: String,
     val nativeName: String,
-    @StringRes val labelRes: Int,
+    @param:StringRes val labelRes: Int,
     val isRtl: Boolean
 ) {
     ARABIC(
@@ -85,7 +85,21 @@ enum class DocumentType {
 enum class ExtractionSource {
     PDF_EMBEDDED_TEXT,
     OCR_MLKIT,
-    OCR_TESSERACT_ARABIC
+    OCR_TESSERACT_ARABIC,
+    AI_GEMMA4_VISION
+}
+
+enum class TranslationEngineMode {
+    FAST_LITE,
+    AI_GEMMA4_VISION
+}
+
+enum class LocalAiModelStatus {
+    NOT_INSTALLED,
+    DOWNLOADING,
+    IMPORTING,
+    READY,
+    ERROR
 }
 
 /**

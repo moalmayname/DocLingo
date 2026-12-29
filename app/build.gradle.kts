@@ -12,8 +12,8 @@ android {
         applicationId = "com.doclingo.translator"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "0.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -87,10 +87,14 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.9.0")
 
-    // Offline Translation (ML Kit On-Device Translate — supports AR, EN, ES, KO, JA)
+    // On-Device Multimodal LLM Engine (Gemma 4 E2B — Apache 2.0 via Google AI Edge LiteRT-LM)
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.16.1")
+    implementation("com.google.code.gson:gson:2.13.2")
+
+    // Offline Translation (ML Kit On-Device Translate — Fast Lite Mode for AR, EN, ES, KO, JA)
     implementation("com.google.mlkit:translate:17.0.3")
 
-    // Offline OCR — ML Kit Text Recognition v2 (bundled models for immediate offline use)
+    // Offline OCR — ML Kit Text Recognition v2 (bundled models for Fast Lite Mode)
     // Latin (English & Spanish), Japanese, and Korean
     implementation("com.google.mlkit:text-recognition:16.0.1")
     implementation("com.google.mlkit:text-recognition-japanese:16.0.1")

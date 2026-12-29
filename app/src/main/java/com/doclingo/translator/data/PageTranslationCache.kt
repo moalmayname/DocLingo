@@ -2,13 +2,15 @@ package com.doclingo.translator.data
 
 import com.doclingo.translator.model.SupportedLanguage
 import com.doclingo.translator.model.TranslatedPage
+import com.doclingo.translator.model.TranslationEngineMode
 
 data class PageCacheKey(
     val documentId: String,
     val pageIndex: Int,
     val sourceLanguage: SupportedLanguage,
     val targetLanguage: SupportedLanguage,
-    val forceOcr: Boolean
+    val forceOcr: Boolean,
+    val engineMode: TranslationEngineMode = TranslationEngineMode.FAST_LITE
 )
 
 /**

@@ -28,11 +28,13 @@ import com.doclingo.translator.R
 import com.doclingo.translator.model.AppUiLanguage
 import com.doclingo.translator.model.OverlayStyle
 import com.doclingo.translator.model.ReadingDirection
+import com.doclingo.translator.model.TranslationEngineMode
 import com.doclingo.translator.ui.MainUiState
 
 @Composable
 fun SettingsScreen(
     uiState: MainUiState,
+    onEngineModeSelected: (TranslationEngineMode) -> Unit,
     onUiLanguageSelected: (AppUiLanguage) -> Unit,
     onOverlayStyleSelected: (OverlayStyle) -> Unit,
     onReadingDirectionSelected: (ReadingDirection) -> Unit,
@@ -44,6 +46,24 @@ fun SettingsScreen(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        item {
+            SettingsCard(title = stringResource(R.string.engine_section)) {
+                RadioOptionWithSubtitleRow(
+                    label = stringResource(R.string.engine_fast_title),
+                    subtitle = stringResource(R.string.engine_fast_desc),
+                    selected = uiState.engineMode == TranslationEngineMode.FAST_LITE,
+                    onClick = { onEngineModeSelected(TranslationEngineMode.FAST_LITE) }
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                RadioOptionWithSubtitleRow(
+                    label = stringResource(R.string.engine_ai_title),
+                    subtitle = stringResource(R.string.engine_ai_desc),
+                    selected = uiState.engineMode == TranslationEngineMode.AI_GEMMA4_VISION,
+                    onClick = { onEngineModeSelected(TranslationEngineMode.AI_GEMMA4_VISION) }
+                )
+            }
+        }
+
         item {
             SettingsCard(title = stringResource(R.string.app_language_section)) {
                 RadioOptionRow(
@@ -167,5 +187,35 @@ private fun RadioOptionRow(
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(start = 6.dp)
         )
+    }
+}
+
+@Composable
+private fun RadioOptionWithSubtitleRow(
+    label: String,
+    subtitle: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.Top
+    ) {
+        RadioButton(selected = selected, onClick = onClick)
+        Column(modifier = Modifier.padding(start = 6.dp, top = 8.dp)) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
 }

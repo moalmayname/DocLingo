@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.doclingo.translator.model.ExportFormat
 import com.doclingo.translator.ui.MainTab
 import com.doclingo.translator.ui.MainViewModel
 import com.doclingo.translator.ui.screens.LibraryScreen
@@ -84,13 +85,21 @@ private fun DocLingoRoot(viewModel: MainViewModel) {
     val copiedText = stringResource(R.string.copied_toast)
     val cacheClearedText = stringResource(R.string.cache_cleared_toast)
 
-    // SAF picker for opening PDF or CBZ files (also allows */* fallback because some Android
-    // file managers report .cbz with application/octet-stream or application/zip).
+    // SAF picker for opening PDF or CBZ files
     val openDocumentLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri: Uri? ->
         if (uri != null) {
             viewModel.openDocument(uri)
+        }
+    }
+
+    // SAF picker for importing a local .litertlm offline model file
+    val importModelLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            viewModel.importLocalGemma4Model(uri)
         }
     }
 
@@ -117,10 +126,10 @@ private fun DocLingoRoot(viewModel: MainViewModel) {
     LaunchedEffect(pendingExport) {
         if (pendingExport != null) {
             when (pendingExport.format) {
-                com.doclingo.translator.model.ExportFormat.PDF_OVERLAY,
-                com.doclingo.translator.model.ExportFormat.PDF_TEXT ->
+                ExportFormat.PDF_OVERLAY,
+                ExportFormat.PDF_TEXT ->
                     exportPdfLauncher.launch(pendingExport.suggestedFileName)
-                com.doclingo.translator.model.ExportFormat.CBZ_OVERLAY ->
+                ExportFormat.CBZ_OVERLAY ->
                     exportCbzLauncher.launch(pendingExport.suggestedFileName)
             }
         }
@@ -141,6 +150,8 @@ private fun DocLingoRoot(viewModel: MainViewModel) {
             onSourceSelected = { viewModel.setSourceLanguage(it) },
             onTargetSelected = { viewModel.setTargetLanguage(it) },
             onSwapLanguages = { viewModel.swapLanguages() },
+            onToggleEngineMode = { viewModel.toggleEngineMode() },
+            onOpenModelsScreen = { viewModel.openModelsFromReader() },
             onViewModeSelected = { viewModel.setViewMode(it) },
             onToggleShowOverlay = { viewModel.toggleShowOverlay() },
             onOverlayOpacityChanged = { viewModel.setOverlayOpacity(it) },
@@ -226,6 +237,7 @@ private fun DocLingoRoot(viewModel: MainViewModel) {
                     onSourceSelected = { viewModel.setSourceLanguage(it) },
                     onTargetSelected = { viewModel.setTargetLanguage(it) },
                     onSwapLanguages = { viewModel.swapLanguages() },
+                    onEngineModeSelected = { viewModel.setEngineMode(it) },
                     onManagePacks = { viewModel.selectTab(MainTab.MODELS) },
                     modifier = Modifier.padding(innerPadding)
                 )
@@ -235,12 +247,17 @@ private fun DocLingoRoot(viewModel: MainViewModel) {
                     onDownloadLanguage = { viewModel.downloadModel(it) },
                     onDeleteLanguage = { viewModel.deleteModel(it) },
                     onDownloadAll = { viewModel.downloadAllModels() },
+                    onDownloadGemma4 = { viewModel.downloadGemma4Model() },
+                    onCancelGemma4Download = { viewModel.cancelGemma4Download() },
+                    onImportGemma4 = { importModelLauncher.launch(arrayOf("*/*")) },
+                    onDeleteGemma4 = { viewModel.deleteGemma4Model() },
                     onWifiOnlyChanged = { viewModel.setWifiOnlyDownloads(it) },
                     modifier = Modifier.padding(innerPadding)
                 )
 
                 MainTab.SETTINGS -> SettingsScreen(
                     uiState = uiState,
+                    onEngineModeSelected = { viewModel.setEngineMode(it) },
                     onUiLanguageSelected = { viewModel.setAppUiLanguage(it) },
                     onOverlayStyleSelected = { viewModel.setOverlayStyle(it) },
                     onReadingDirectionSelected = { viewModel.setReadingDirection(it) },

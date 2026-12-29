@@ -111,4 +111,24 @@
     <string name="cache_cleared_toast">Translation cache cleared</string>
     <string name="about_section">About DocLingo</string>
     <string name="about_description">100% offline PDF and CBZ translator supporting strictly 5 languages: Arabic, English, Spanish, Korean, and Japanese.</string>
+
+    <!-- v0.2 On-Device AI Mode (Gemma 4 E2B via LiteRT-LM) -->
+    <string name="engine_section">Translation &amp; OCR Engine</string>
+    <string name="engine_fast_title">Fast Lite Mode (ML Kit + Tesseract)</string>
+    <string name="engine_fast_desc">Instant offline speed on any phone (~30 MB per language pack).</string>
+    <string name="engine_ai_title">AI Pro Mode (Gemma 4 E2B Offline)</string>
+    <string name="engine_ai_desc">On-device multimodal LLM (Apache 2.0) for sharper manga/PDF OCR &amp; context-aware translation.</string>
+    <string name="engine_badge_fast">Fast Mode</string>
+    <string name="engine_badge_ai">AI • Gemma 4</string>
+    <string name="source_ai_gemma4">Gemma 4 Vision</string>
+    <string name="ai_model_card_title">On-Device AI Model — Gemma 4 E2B</string>
+    <string name="ai_model_card_subtitle">Free Apache 2.0 multimodal vision &amp; translation LLM (~2.31 GB, resumable download). Runs 100% offline via Google LiteRT-LM.</string>
+    <string name="ai_model_download">Download (~2.3 GB)</string>
+    <string name="ai_model_resume">Resume Download</string>
+    <string name="ai_model_import">Import .litertlm</string>
+    <string name="ai_model_importing">Importing model…</string>
+    <string name="ai_model_ready_status">Installed &amp; Ready Offline</string>
+    <string name="ai_model_missing_banner">Gemma 4 E2B offline AI model is not installed yet. Download or import it in Offline Packs, or switch to Fast Mode.</string>
+    <string name="ai_model_open_packs">Install AI Model</string>
+    <string name="ai_model_download_progress">%1$s / %2$s (%3$d%%)</string>
 </resources>

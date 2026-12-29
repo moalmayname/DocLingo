@@ -9,6 +9,8 @@ import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.doclingo.translator.DocLingoApp
+import com.doclingo.translator.ai.LocalAiModelNotInstalledException
+import com.doclingo.translator.ai.LocalAiModelState
 import com.doclingo.translator.document.DocumentSession
 import com.doclingo.translator.export.ExportProgress
 import com.doclingo.translator.export.TranslatedDocumentExporter
@@ -16,6 +18,7 @@ import com.doclingo.translator.model.AppUiLanguage
 import com.doclingo.translator.model.DocumentType
 import com.doclingo.translator.model.ExportFormat
 import com.doclingo.translator.model.ExportScope
+import com.doclingo.translator.model.LocalAiModelStatus
 import com.doclingo.translator.model.ModelDownloadState
 import com.doclingo.translator.model.OverlayStyle
 import com.doclingo.translator.model.ReaderViewMode
@@ -23,6 +26,7 @@ import com.doclingo.translator.model.ReadingDirection
 import com.doclingo.translator.model.RecentDocument
 import com.doclingo.translator.model.SupportedLanguage
 import com.doclingo.translator.model.TranslatedPage
+import com.doclingo.translator.model.TranslationEngineMode
 import com.doclingo.translator.translation.MissingOfflineModelsException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -70,6 +74,7 @@ data class ReaderUiState(
     val overlayOpacity: Float = 0.92f,
     val forceOcrOnPdf: Boolean = false,
     val missingModels: List<SupportedLanguage> = emptyList(),
+    val aiModelMissing: Boolean = false,
     val errorMessage: String? = null
 )
 
@@ -77,8 +82,10 @@ data class MainUiState(
     val selectedTab: MainTab = MainTab.LIBRARY,
     val sourceLanguage: SupportedLanguage = SupportedLanguage.ENGLISH,
     val targetLanguage: SupportedLanguage = SupportedLanguage.ARABIC,
+    val engineMode: TranslationEngineMode = TranslationEngineMode.FAST_LITE,
     val modelStates: Map<SupportedLanguage, ModelDownloadState> =
         SupportedLanguage.ALL.associateWith { ModelDownloadState.NOT_DOWNLOADED },
+    val aiModelState: LocalAiModelState = LocalAiModelState(),
     val recentDocuments: List<RecentDocument> = emptyList(),
     val overlayStyle: OverlayStyle = OverlayStyle.LIGHT_BUBBLE,
     val readingDirection: ReadingDirection = ReadingDirection.LTR,
@@ -91,8 +98,13 @@ data class MainUiState(
     val snackbarMessage: String? = null
 ) {
     val isSelectedPairOfflineReady: Boolean
-        get() = modelStates[sourceLanguage] == ModelDownloadState.DOWNLOADED &&
-            modelStates[targetLanguage] == ModelDownloadState.DOWNLOADED
+        get() = when (engineMode) {
+            TranslationEngineMode.AI_GEMMA4_VISION ->
+                aiModelState.status == LocalAiModelStatus.READY
+            TranslationEngineMode.FAST_LITE ->
+                modelStates[sourceLanguage] == ModelDownloadState.DOWNLOADED &&
+                    modelStates[targetLanguage] == ModelDownloadState.DOWNLOADED
+        }
 }
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
@@ -100,6 +112,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val app: DocLingoApp = application as DocLingoApp
     private val prefs = app.preferences
     private val modelManager = app.modelManager
+    private val localAiModelManager = app.localAiModelManager
+    private val gemmaEngine = app.gemmaEngine
     private val documentLoader = app.documentLoader
     private val pageCoordinator = app.pageCoordinator
     private val exporter = app.documentExporter
@@ -108,11 +122,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private var pageLoadJob: Job? = null
     private var translateJob: Job? = null
     private var exportJob: Job? = null
+    private var aiDownloadJob: Job? = null
 
     private val _uiState = MutableStateFlow(
         MainUiState(
             sourceLanguage = prefs.sourceLanguage,
             targetLanguage = prefs.targetLanguage,
+            engineMode = prefs.engineMode,
+            aiModelState = localAiModelManager.state.value,
             recentDocuments = prefs.recentDocuments.value,
             overlayStyle = prefs.overlayStyle,
             readingDirection = prefs.readingDirection,
@@ -131,6 +148,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
         viewModelScope.launch {
+            localAiModelManager.state.collect { aiState ->
+                _uiState.update { it.copy(aiModelState = aiState) }
+                refreshMissingModelsBanner()
+            }
+        }
+        viewModelScope.launch {
             prefs.recentDocuments.collect { recents ->
                 _uiState.update { it.copy(recentDocuments = recents) }
             }
@@ -142,6 +165,26 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(selectedTab = tab) }
     }
 
+    fun openModelsFromReader() {
+        closeReader()
+        _uiState.update { it.copy(selectedTab = MainTab.MODELS) }
+    }
+
+    fun setEngineMode(mode: TranslationEngineMode) {
+        prefs.engineMode = mode
+        _uiState.update { it.copy(engineMode = mode) }
+        onLanguageOrEngineChanged()
+    }
+
+    fun toggleEngineMode() {
+        val next = if (_uiState.value.engineMode == TranslationEngineMode.FAST_LITE) {
+            TranslationEngineMode.AI_GEMMA4_VISION
+        } else {
+            TranslationEngineMode.FAST_LITE
+        }
+        setEngineMode(next)
+    }
+
     fun setSourceLanguage(language: SupportedLanguage) {
         _uiState.update { state ->
             val newTarget = if (state.targetLanguage == language) state.sourceLanguage else state.targetLanguage
@@ -149,7 +192,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             prefs.targetLanguage = newTarget
             state.copy(sourceLanguage = language, targetLanguage = newTarget)
         }
-        onLanguagePairChanged()
+        onLanguageOrEngineChanged()
     }
 
     fun setTargetLanguage(language: SupportedLanguage) {
@@ -159,7 +202,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             prefs.targetLanguage = language
             state.copy(sourceLanguage = newSource, targetLanguage = language)
         }
-        onLanguagePairChanged()
+        onLanguageOrEngineChanged()
     }
 
     fun swapLanguages() {
@@ -171,10 +214,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 targetLanguage = state.sourceLanguage
             )
         }
-        onLanguagePairChanged()
+        onLanguageOrEngineChanged()
     }
 
-    private fun onLanguagePairChanged() {
+    private fun onLanguageOrEngineChanged() {
         refreshMissingModelsBanner()
         val session = activeSession ?: return
         val state = _uiState.value
@@ -183,7 +226,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             pageIndex = state.reader.currentPageIndex,
             sourceLanguage = state.sourceLanguage,
             targetLanguage = state.targetLanguage,
-            forceOcr = session.type == DocumentType.CBZ || state.reader.forceOcrOnPdf
+            forceOcr = session.type == DocumentType.CBZ || state.reader.forceOcrOnPdf,
+            engineMode = state.engineMode
         )
         _uiState.update {
             it.copy(
@@ -248,25 +292,81 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun refreshMissingModelsBanner() {
-        val state = _uiState.value
-        val missing = buildList {
-            if (state.modelStates[state.sourceLanguage] != ModelDownloadState.DOWNLOADED) {
-                add(state.sourceLanguage)
-            }
-            if (state.targetLanguage != state.sourceLanguage &&
-                state.modelStates[state.targetLanguage] != ModelDownloadState.DOWNLOADED
-            ) {
-                add(state.targetLanguage)
+    // Gemma 4 E2B LiteRT-LM model actions
+    fun downloadGemma4Model() {
+        aiDownloadJob?.cancel()
+        aiDownloadJob = viewModelScope.launch {
+            val result = localAiModelManager.downloadGemma4Model(_uiState.value.wifiOnlyDownloads)
+            if (result.isSuccess) {
+                // Switch to AI Pro Mode automatically once the model finishes downloading
+                setEngineMode(TranslationEngineMode.AI_GEMMA4_VISION)
+            } else {
+                result.exceptionOrNull()?.localizedMessage?.let { msg ->
+                    _uiState.update { it.copy(snackbarMessage = msg) }
+                }
             }
         }
+    }
+
+    fun cancelGemma4Download() {
+        aiDownloadJob?.cancel()
+        aiDownloadJob = null
+    }
+
+    fun importLocalGemma4Model(uri: Uri) {
+        aiDownloadJob?.cancel()
+        aiDownloadJob = viewModelScope.launch {
+            val result = localAiModelManager.importLocalModel(uri)
+            if (result.isSuccess) {
+                setEngineMode(TranslationEngineMode.AI_GEMMA4_VISION)
+            } else {
+                result.exceptionOrNull()?.localizedMessage?.let { msg ->
+                    _uiState.update { it.copy(snackbarMessage = msg) }
+                }
+            }
+        }
+    }
+
+    fun deleteGemma4Model() {
+        aiDownloadJob?.cancel()
+        gemmaEngine.unloadEngine()
+        localAiModelManager.deleteModel()
+        if (_uiState.value.engineMode == TranslationEngineMode.AI_GEMMA4_VISION) {
+            setEngineMode(TranslationEngineMode.FAST_LITE)
+        }
+    }
+
+    private fun refreshMissingModelsBanner() {
+        val state = _uiState.value
+        val aiMissing = state.engineMode == TranslationEngineMode.AI_GEMMA4_VISION &&
+            state.aiModelState.status != LocalAiModelStatus.READY
+
+        val missingMlKit = if (state.engineMode == TranslationEngineMode.FAST_LITE) {
+            buildList {
+                if (state.modelStates[state.sourceLanguage] != ModelDownloadState.DOWNLOADED) {
+                    add(state.sourceLanguage)
+                }
+                if (state.targetLanguage != state.sourceLanguage &&
+                    state.modelStates[state.targetLanguage] != ModelDownloadState.DOWNLOADED
+                ) {
+                    add(state.targetLanguage)
+                }
+            }
+        } else {
+            emptyList()
+        }
+
         _uiState.update {
-            it.copy(reader = it.reader.copy(missingModels = missing))
+            it.copy(
+                reader = it.reader.copy(
+                    missingModels = missingMlKit,
+                    aiModelMissing = aiMissing
+                )
+            )
         }
     }
 
     fun openDocument(uri: Uri) {
-        // Persist read access when supported by the document provider
         runCatching {
             app.contentResolver.takePersistableUriPermission(
                 uri,
@@ -380,7 +480,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             pageIndex = pageIndex,
             sourceLanguage = state.sourceLanguage,
             targetLanguage = state.targetLanguage,
-            forceOcr = session.type == DocumentType.CBZ || state.reader.forceOcrOnPdf
+            forceOcr = session.type == DocumentType.CBZ || state.reader.forceOcrOnPdf,
+            engineMode = state.engineMode
         )
 
         _uiState.update {
@@ -448,6 +549,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     sourceLanguage = state.sourceLanguage,
                     targetLanguage = state.targetLanguage,
                     readingDirection = state.readingDirection,
+                    engineMode = state.engineMode,
                     forceOcrOnPdf = state.reader.forceOcrOnPdf,
                     bypassCache = bypassCache,
                     preRenderedBitmap = state.reader.currentBitmap
@@ -458,12 +560,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                             translatedPage = translated,
                             isTranslating = false,
                             missingModels = emptyList(),
+                            aiModelMissing = false,
                             errorMessage = null
                         )
                     )
                 }
             } catch (e: CancellationException) {
                 throw e
+            } catch (e: LocalAiModelNotInstalledException) {
+                _uiState.update {
+                    it.copy(
+                        reader = it.reader.copy(
+                            isTranslating = false,
+                            aiModelMissing = true
+                        )
+                    )
+                }
             } catch (e: MissingOfflineModelsException) {
                 _uiState.update {
                     it.copy(
@@ -563,6 +675,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         sourceLanguage = state.sourceLanguage,
                         targetLanguage = state.targetLanguage,
                         readingDirection = state.readingDirection,
+                        engineMode = state.engineMode,
                         overlayStyle = state.overlayStyle,
                         overlayOpacity = state.reader.overlayOpacity,
                         forceOcrOnPdf = state.reader.forceOcrOnPdf,
@@ -586,6 +699,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             } catch (e: CancellationException) {
                 _uiState.update { it.copy(exportState = ExportUiState()) }
                 throw e
+            } catch (e: LocalAiModelNotInstalledException) {
+                _uiState.update {
+                    it.copy(
+                        exportState = ExportUiState(
+                            isExporting = false,
+                            errorMessage = e.localizedMessage
+                        ),
+                        reader = it.reader.copy(aiModelMissing = true)
+                    )
+                }
             } catch (e: MissingOfflineModelsException) {
                 _uiState.update {
                     it.copy(
@@ -618,7 +741,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(exportState = ExportUiState()) }
     }
 
-    // Settings actions
     fun setAppUiLanguage(language: AppUiLanguage) {
         val locales = if (language == AppUiLanguage.SYSTEM) {
             LocaleListCompat.getEmptyLocaleList()

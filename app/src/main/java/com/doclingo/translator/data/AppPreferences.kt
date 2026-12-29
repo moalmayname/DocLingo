@@ -7,6 +7,7 @@ import com.doclingo.translator.model.OverlayStyle
 import com.doclingo.translator.model.ReadingDirection
 import com.doclingo.translator.model.RecentDocument
 import com.doclingo.translator.model.SupportedLanguage
+import com.doclingo.translator.model.TranslationEngineMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -55,6 +56,16 @@ class AppPreferences(context: Context) {
         get() = prefs.getBoolean(KEY_WIFI_ONLY, false)
         set(value) {
             prefs.edit().putBoolean(KEY_WIFI_ONLY, value).apply()
+        }
+
+    var engineMode: TranslationEngineMode
+        get() = runCatching {
+            TranslationEngineMode.valueOf(
+                prefs.getString(KEY_ENGINE_MODE, TranslationEngineMode.FAST_LITE.name)!!
+            )
+        }.getOrDefault(TranslationEngineMode.FAST_LITE)
+        set(value) {
+            prefs.edit().putString(KEY_ENGINE_MODE, value.name).apply()
         }
 
     fun recordRecentDocument(doc: RecentDocument) {
@@ -116,6 +127,7 @@ class AppPreferences(context: Context) {
         private const val KEY_OVERLAY_STYLE = "overlay_style"
         private const val KEY_READING_DIR = "reading_dir"
         private const val KEY_WIFI_ONLY = "wifi_only"
+        private const val KEY_ENGINE_MODE = "engine_mode"
         private const val KEY_RECENT_DOCS = "recent_docs"
         private const val MAX_RECENTS = 15
     }

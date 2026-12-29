@@ -1,6 +1,8 @@
 package com.doclingo.translator
 
 import android.app.Application
+import com.doclingo.translator.ai.GemmaLiteRtEngine
+import com.doclingo.translator.ai.LocalAiModelManager
 import com.doclingo.translator.data.AppPreferences
 import com.doclingo.translator.data.PageTranslationCache
 import com.doclingo.translator.document.DocumentLoader
@@ -21,6 +23,10 @@ class DocLingoApp : Application() {
         private set
     lateinit var ocrEngine: OfflineOcrEngine
         private set
+    lateinit var localAiModelManager: LocalAiModelManager
+        private set
+    lateinit var gemmaEngine: GemmaLiteRtEngine
+        private set
     lateinit var documentLoader: DocumentLoader
         private set
     lateinit var translationCache: PageTranslationCache
@@ -38,11 +44,14 @@ class DocLingoApp : Application() {
         modelManager = LanguageModelManager()
         translationEngine = OfflineTranslationEngine(modelManager)
         ocrEngine = OfflineOcrEngine(applicationContext)
+        localAiModelManager = LocalAiModelManager(applicationContext)
+        gemmaEngine = GemmaLiteRtEngine(applicationContext, localAiModelManager)
         documentLoader = DocumentLoader(applicationContext)
         translationCache = PageTranslationCache(maxEntries = 80)
         pageCoordinator = PageTranslationCoordinator(
             ocrEngine = ocrEngine,
             translator = translationEngine,
+            gemmaEngine = gemmaEngine,
             cache = translationCache
         )
         documentExporter = TranslatedDocumentExporter(pageCoordinator)

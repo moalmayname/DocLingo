@@ -29,6 +29,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.NavigateBefore
 import androidx.compose.material.icons.automirrored.filled.NavigateNext
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DocumentScanner
@@ -99,6 +101,7 @@ import com.doclingo.translator.model.OverlayStyle
 import com.doclingo.translator.model.ReaderViewMode
 import com.doclingo.translator.model.SupportedLanguage
 import com.doclingo.translator.model.TextRegion
+import com.doclingo.translator.model.TranslationEngineMode
 import com.doclingo.translator.ui.ExportUiState
 import com.doclingo.translator.ui.MainUiState
 import com.doclingo.translator.ui.components.LanguagePickerBar
@@ -114,6 +117,8 @@ fun ReaderScreen(
     onSourceSelected: (SupportedLanguage) -> Unit,
     onTargetSelected: (SupportedLanguage) -> Unit,
     onSwapLanguages: () -> Unit,
+    onToggleEngineMode: () -> Unit,
+    onOpenModelsScreen: () -> Unit,
     onViewModeSelected: (ReaderViewMode) -> Unit,
     onToggleShowOverlay: () -> Unit,
     onOverlayOpacityChanged: (Float) -> Unit,
@@ -168,6 +173,26 @@ fun ReaderScreen(
                     }
                 },
                 actions = {
+                    val isAiMode = uiState.engineMode == TranslationEngineMode.AI_GEMMA4_VISION
+                    FilterChip(
+                        selected = isAiMode,
+                        onClick = onToggleEngineMode,
+                        label = {
+                            Text(
+                                text = stringResource(
+                                    if (isAiMode) R.string.engine_badge_ai else R.string.engine_badge_fast
+                                ),
+                                maxLines = 1
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = if (isAiMode) Icons.Default.AutoAwesome else Icons.Default.Bolt,
+                                contentDescription = null,
+                                modifier = Modifier.size(15.dp)
+                            )
+                        }
+                    )
                     IconButton(
                         onClick = { showExportDialog = true },
                         enabled = !reader.isOpeningDocument && reader.pageCount > 0
@@ -243,7 +268,39 @@ fun ReaderScreen(
                     }
                 }
 
-                // Missing offline models alert banner
+                // Missing Gemma 4 E2B AI model banner
+                if (reader.aiModelMissing) {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = WarningAmber.copy(alpha = 0.14f),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.AutoAwesome,
+                                contentDescription = null,
+                                tint = WarningAmber,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Text(
+                                text = stringResource(R.string.ai_model_missing_banner),
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.weight(1f)
+                            )
+                            TextButton(onClick = onOpenModelsScreen) {
+                                Text(text = stringResource(R.string.ai_model_open_packs))
+                            }
+                        }
+                    }
+                }
+
+                // Missing offline ML Kit models alert banner
                 if (reader.missingModels.isNotEmpty()) {
                     val missingNames = reader.missingModels.joinToString(", ") { it.nativeName }
                     Surface(
@@ -729,6 +786,7 @@ private fun TranslatedTextList(
                             ExtractionSource.PDF_EMBEDDED_TEXT -> R.string.source_pdf_text
                             ExtractionSource.OCR_MLKIT -> R.string.source_mlkit_ocr
                             ExtractionSource.OCR_TESSERACT_ARABIC -> R.string.source_tesseract_ocr
+                            ExtractionSource.AI_GEMMA4_VISION -> R.string.source_ai_gemma4
                         }
                         Surface(
                             shape = RoundedCornerShape(6.dp),

@@ -15,10 +15,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.DocumentScanner
+import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.OfflinePin
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -27,7 +29,9 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -38,10 +42,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.doclingo.translator.R
+import com.doclingo.translator.ai.LocalAiModelState
+import com.doclingo.translator.model.LocalAiModelStatus
 import com.doclingo.translator.model.ModelDownloadState
 import com.doclingo.translator.model.SupportedLanguage
 import com.doclingo.translator.ui.MainUiState
 import com.doclingo.translator.ui.theme.OfflineGreen
+import java.util.Locale
 
 @Composable
 fun ModelsScreen(
@@ -49,6 +56,10 @@ fun ModelsScreen(
     onDownloadLanguage: (SupportedLanguage) -> Unit,
     onDeleteLanguage: (SupportedLanguage) -> Unit,
     onDownloadAll: () -> Unit,
+    onDownloadGemma4: () -> Unit,
+    onCancelGemma4Download: () -> Unit,
+    onImportGemma4: () -> Unit,
+    onDeleteGemma4: () -> Unit,
     onWifiOnlyChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -62,6 +73,18 @@ fun ModelsScreen(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        // Featured On-Device AI Card: Gemma 4 E2B (Apache 2.0, LiteRT-LM)
+        item {
+            Gemma4AiModelCard(
+                aiState = uiState.aiModelState,
+                onDownload = onDownloadGemma4,
+                onCancel = onCancelGemma4Download,
+                onImport = onImportGemma4,
+                onDelete = onDeleteGemma4
+            )
+        }
+
+        // Fast Lite Mode 5 ML Kit Language Packs Header
         item {
             Card(
                 shape = RoundedCornerShape(20.dp),
@@ -154,6 +177,179 @@ fun ModelsScreen(
                 isReady = uiState.arabicOcrReady
             )
         }
+    }
+}
+
+@Composable
+private fun Gemma4AiModelCard(
+    aiState: LocalAiModelState,
+    onDownload: () -> Unit,
+    onCancel: () -> Unit,
+    onImport: () -> Unit,
+    onDelete: () -> Unit
+) {
+    Card(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.AutoAwesome,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    text = stringResource(R.string.ai_model_card_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            Text(
+                text = stringResource(R.string.ai_model_card_subtitle),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            when (aiState.status) {
+                LocalAiModelStatus.READY -> {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.CheckCircle,
+                                contentDescription = null,
+                                tint = OfflineGreen,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Text(
+                                text = "${stringResource(R.string.ai_model_ready_status)} (${formatBytes(aiState.downloadedBytes)})",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = OfflineGreen
+                            )
+                        }
+                        IconButton(onClick = onDelete) {
+                            Icon(
+                                imageVector = Icons.Default.DeleteOutline,
+                                contentDescription = stringResource(R.string.delete_action)
+                            )
+                        }
+                    }
+                }
+
+                LocalAiModelStatus.DOWNLOADING -> {
+                    val percent = (aiState.progressFraction * 100f).toInt()
+                    Text(
+                        text = stringResource(
+                            R.string.ai_model_download_progress,
+                            formatBytes(aiState.downloadedBytes),
+                            formatBytes(aiState.totalBytes),
+                            percent
+                        ),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    LinearProgressIndicator(
+                        progress = { aiState.progressFraction },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedButton(
+                        onClick = onCancel,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(text = stringResource(R.string.cancel))
+                    }
+                }
+
+                LocalAiModelStatus.IMPORTING -> {
+                    Text(
+                        text = stringResource(R.string.ai_model_importing),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                }
+
+                LocalAiModelStatus.NOT_INSTALLED, LocalAiModelStatus.ERROR -> {
+                    aiState.errorMessage?.let { err ->
+                        Text(
+                            text = err,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+
+                    val hasPartial = aiState.downloadedBytes > 0L
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Button(
+                            onClick = onDownload,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.CloudDownload,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = stringResource(
+                                    if (hasPartial) R.string.ai_model_resume else R.string.ai_model_download
+                                ),
+                                maxLines = 1
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = onImport,
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.FolderOpen,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = stringResource(R.string.ai_model_import),
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun formatBytes(bytes: Long): String {
+    val mb = bytes / (1024.0 * 1024.0)
+    return if (mb >= 1024.0) {
+        String.format(Locale.US, "%.2f GB", mb / 1024.0)
+    } else {
+        String.format(Locale.US, "%.0f MB", mb)
     }
 }
 
