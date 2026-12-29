@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DocLingo</string>
+    <string name="app_tagline">Offline PDF &amp; CBZ Translator</string>
+
+    <!-- Navigation -->
+    <string name="nav_library">Library</string>
+    <string name="nav_models">Offline Packs</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Supported 5 Languages -->
+    <string name="lang_ar">Arabic</string>
+    <string name="lang_en">English</string>
+    <string name="lang_es">Spanish</string>
+    <string name="lang_ko">Korean</string>
+    <string name="lang_ja">Japanese</string>
+    <string name="source_language">From</string>
+    <string name="target_language">To</string>
+    <string name="swap_languages">Swap languages</string>
+
+    <!-- Home / Library -->
+    <string name="open_file_title">Translate a PDF or CBZ Offline</string>
+    <string name="open_file_subtitle">Arabic, English, Spanish, Korean &amp; Japanese — processed 100% on your device.</string>
+    <string name="pick_document_button">Open PDF or CBZ</string>
+    <string name="offline_ready_badge">Offline Ready</string>
+    <string name="packs_needed_badge">Download Packs Required</string>
+    <string name="manage_packs_action">Manage Packs</string>
+    <string name="recent_files">Recent Files</string>
+    <string name="no_recent_files">No files opened yet.\nPick a PDF or CBZ comic to start reading and translating offline.</string>
+    <string name="pages_count">%1$d pages</string>
+    <string name="remove_recent">Remove</string>
+    <string name="unsupported_file_error">Unsupported file type. Please choose a .pdf or .cbz file.</string>
+
+    <!-- Reader -->
+    <string name="mode_overlay">Overlay</string>
+    <string name="mode_text">Text</string>
+    <string name="mode_split">Split</string>
+    <string name="translate_page">Translate Page</string>
+    <string name="translating_page">Translating…</string>
+    <string name="retranslate_page">Retranslate</string>
+    <string name="force_ocr_toggle">Use OCR on PDF</string>
+    <string name="show_overlay">Show Overlay</string>
+    <string name="hide_overlay">Original</string>
+    <string name="page_indicator">Page %1$d / %2$d</string>
+    <string name="previous_page">Previous page</string>
+    <string name="next_page">Next page</string>
+    <string name="export_document">Export</string>
+    <string name="back">Back</string>
+    <string name="no_text_detected">No text detected on this page. Tap Translate or enable OCR for scanned pages.</string>
+    <string name="tap_translate_hint">Tap \"Translate Page\" to extract and translate this page offline.</string>
+    <string name="missing_models_banner">Offline pack missing for %1$s. Download it once to translate completely offline.</string>
+    <string name="download_missing_packs">Download Now</string>
+    <string name="copy_text">Copy</string>
+    <string name="copy_all">Copy All</string>
+    <string name="copied_toast">Copied to clipboard</string>
+    <string name="original_label">Original (%1$s)</string>
+    <string name="translated_label">Translated (%1$s)</string>
+    <string name="source_pdf_text">PDF Text</string>
+    <string name="source_mlkit_ocr">ML Kit OCR</string>
+    <string name="source_tesseract_ocr">Arabic OCR</string>
+    <string name="zoom_reset">Reset Zoom</string>
+    <string name="overlay_opacity">Overlay Opacity</string>
+
+    <!-- Export Dialog -->
+    <string name="export_dialog_title">Export Translated File</string>
+    <string name="export_format_label">Output Format</string>
+    <string name="export_format_pdf_overlay">Visual Overlay PDF (keeps layout/images)</string>
+    <string name="export_format_pdf_text">Clean Text PDF (readable translated text)</string>
+    <string name="export_format_cbz">Translated CBZ Archive (comic pages)</string>
+    <string name="export_scope_label">Pages to Export</string>
+    <string name="export_scope_all">All pages (%1$d)</string>
+    <string name="export_scope_current">Current page only (Page %1$d)</string>
+    <string name="export_start">Choose Save Location</string>
+    <string name="cancel">Cancel</string>
+    <string name="close">Close</string>
+    <string name="exporting_progress">Translating &amp; exporting page %1$d of %2$d…</string>
+    <string name="export_success">Exported successfully!</string>
+    <string name="export_failed">Export failed: %1$s</string>
+    <string name="share_exported">Share</string>
+
+    <!-- Offline Language Packs -->
+    <string name="models_title">Offline Language Packs</string>
+    <string name="models_subtitle">Download the 5 supported language packs (~30 MB each) once. After that, all translation works 100% offline.</string>
+    <string name="download_all_packs">Download All 5 Packs</string>
+    <string name="wifi_only_download">Download on Wi-Fi only</string>
+    <string name="status_downloaded">Downloaded</string>
+    <string name="status_downloading">Downloading…</string>
+    <string name="status_not_downloaded">Not downloaded</string>
+    <string name="download_action">Download</string>
+    <string name="delete_action">Delete</string>
+    <string name="ocr_engines_section">Offline OCR Engines (Built-in)</string>
+    <string name="ocr_mlkit_info">English, Spanish, Korean &amp; Japanese OCR — bundled offline with ML Kit.</string>
+    <string name="ocr_tesseract_info">Arabic OCR — bundled offline with Tesseract (ara.traineddata).</string>
+    <string name="built_in_ready">Built-in &amp; Ready</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="app_language_section">App Interface Language</string>
+    <string name="app_lang_system">System Default</string>
+    <string name="app_lang_en">English</string>
+    <string name="app_lang_ar">العربية (Arabic)</string>
+    <string name="overlay_style_section">Translation Overlay Style</string>
+    <string name="style_bubble_light">Light Speech Bubble (White)</string>
+    <string name="style_bubble_dark">Dark Card (High Contrast)</string>
+    <string name="style_translucent">Soft Translucent Box</string>
+    <string name="reading_order_section">Comic / Manga Reading Direction</string>
+    <string name="reading_ltr">Left to Right (Standard PDF / Comics)</string>
+    <string name="reading_rtl">Right to Left (Arabic / Manga)</string>
+    <string name="storage_section">Cache &amp; Storage</string>
+    <string name="clear_cache_button">Clear Translation Cache</string>
+    <string name="cache_cleared_toast">Translation cache cleared</string>
+    <string name="about_section">About DocLingo</string>
+    <string name="about_description">100% offline PDF and CBZ translator supporting strictly 5 languages: Arabic, English, Spanish, Korean, and Japanese.</string>
+</resources>

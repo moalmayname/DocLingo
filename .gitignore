@@ -1,0 +1,23 @@
+# Gradle & build outputs
+.gradle/
+build/
+app/build/
+captures/
+.cxx/
+
+# Local environment paths
+local.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+.DS_Store
+
+# Keystores & secrets
+*.jks
+*.keystore
+*.p12
+
+# Logs & temporary files
+*.log
+*.hprof

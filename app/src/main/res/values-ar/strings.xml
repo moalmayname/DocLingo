@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">مترجم المستندات</string>
+    <string name="app_tagline">مترجم PDF و CBZ بدون إنترنت</string>
+
+    <!-- Navigation -->
+    <string name="nav_library">المكتبة</string>
+    <string name="nav_models">الحزم غير المتصلة</string>
+    <string name="nav_settings">الإعدادات</string>
+
+    <!-- Supported 5 Languages -->
+    <string name="lang_ar">العربية</string>
+    <string name="lang_en">الإنجليزية</string>
+    <string name="lang_es">الإسبانية</string>
+    <string name="lang_ko">الكورية</string>
+    <string name="lang_ja">اليابانية</string>
+    <string name="source_language">من</string>
+    <string name="target_language">إلى</string>
+    <string name="swap_languages">تبديل اللغتين</string>
+
+    <!-- Home / Library -->
+    <string name="open_file_title">ترجمة ملفات PDF و CBZ بدون إنترنت</string>
+    <string name="open_file_subtitle">العربية، الإنجليزية، الإسبانية، الكورية واليابانية — معالجة محلية 100% على جهازك.</string>
+    <string name="pick_document_button">فتح ملف PDF أو CBZ</string>
+    <string name="offline_ready_badge">جاهز بدون إنترنت</string>
+    <string name="packs_needed_badge">يلزم تنزيل الحزم</string>
+    <string name="manage_packs_action">إدارة الحزم</string>
+    <string name="recent_files">الملفات الأخيرة</string>
+    <string name="no_recent_files">لا توجد ملفات مفتوحة بعد.\nاختر ملف PDF أو مجلد قصص مصورة CBZ لبدء القراءة والترجمة دون اتصال.</string>
+    <string name="pages_count">%1$d صفحة</string>
+    <string name="remove_recent">إزالة</string>
+    <string name="unsupported_file_error">نوع الملف غير مدعوم. يرجى اختيار ملف .pdf أو .cbz.</string>
+
+    <!-- Reader -->
+    <string name="mode_overlay">على الصفحة</string>
+    <string name="mode_text">النص</string>
+    <string name="mode_split">مقسم</string>
+    <string name="translate_page">ترجمة الصفحة</string>
+    <string name="translating_page">جارٍ الترجمة…</string>
+    <string name="retranslate_page">إعادة الترجمة</string>
+    <string name="force_ocr_toggle">استخدام OCR لـ PDF</string>
+    <string name="show_overlay">إظهار الترجمة</string>
+    <string name="hide_overlay">الأصل</string>
+    <string name="page_indicator">صفحة %1$d / %2$d</string>
+    <string name="previous_page">الصفحة السابقة</string>
+    <string name="next_page">الصفحة التالية</string>
+    <string name="export_document">تصدير</string>
+    <string name="back">رجوع</string>
+    <string name="no_text_detected">لم يتم العثور على نص في هذه الصفحة. اضغط ترجمة أو فعّل خيار OCR للصفحات المصوّرة.</string>
+    <string name="tap_translate_hint">اضغط «ترجمة الصفحة» لاستخراج النص وترجمته بدون إنترنت.</string>
+    <string name="missing_models_banner">حزمة اللغة غير منزّلة للغة %1$s. قم بتنزيلها مرة واحدة للترجمة بدون إنترنت.</string>
+    <string name="download_missing_packs">تنزيل الآن</string>
+    <string name="copy_text">نسخ</string>
+    <string name="copy_all">نسخ الكل</string>
+    <string name="copied_toast">تم النسخ إلى الحافظة</string>
+    <string name="original_label">الأصل (%1$s)</string>
+    <string name="translated_label">الترجمة (%1$s)</string>
+    <string name="source_pdf_text">نص PDF</string>
+    <string name="source_mlkit_ocr">قراءة ML Kit</string>
+    <string name="source_tesseract_ocr">قراءة عربية OCR</string>
+    <string name="zoom_reset">إعادة التكبير</string>
+    <string name="overlay_opacity">شفافية الطبقة</string>
+
+    <!-- Export Dialog -->
+    <string name="export_dialog_title">تصدير الملف المترجم</string>
+    <string name="export_format_label">صيغة الإخراج</string>
+    <string name="export_format_pdf_overlay">ملف PDF مع الترجمة على الصفحات (يحافظ على الصور)</string>
+    <string name="export_format_pdf_text">ملف PDF نصي نظيف (نص مترجم سهل القراءة)</string>
+    <string name="export_format_cbz">أرشيف CBZ مترجم (صفحات مصوّرة)</string>
+    <string name="export_scope_label">الصفحات المطلوب تصديرها</string>
+    <string name="export_scope_all">كل الصفحات (%1$d)</string>
+    <string name="export_scope_current">الصفحة الحالية فقط (صفحة %1$d)</string>
+    <string name="export_start">اختيار مكان الحفظ</string>
+    <string name="cancel">إلغاء</string>
+    <string name="close">إغلاق</string>
+    <string name="exporting_progress">جارٍ ترجمة وتصدير الصفحة %1$d من %2$d…</string>
+    <string name="export_success">تم التصدير بنجاح!</string>
+    <string name="export_failed">فشل التصدير: %1$s</string>
+    <string name="share_exported">مشاركة</string>
+
+    <!-- Offline Language Packs -->
+    <string name="models_title">حزم اللغات غير المتصلة</string>
+    <string name="models_subtitle">قم بتنزيل حزم اللغات الخمس المدعومة (~30 ميجابايت لكل حزمة) مرة واحدة، وبعدها تعمل الترجمة بالكامل بدون إنترنت.</string>
+    <string name="download_all_packs">تنزيل الحزم الخمس كلها</string>
+    <string name="wifi_only_download">التنزيل عبر Wi-Fi فقط</string>
+    <string name="status_downloaded">مُنزّلة</string>
+    <string name="status_downloading">جارٍ التنزيل…</string>
+    <string name="status_not_downloaded">غير مُنزّلة</string>
+    <string name="download_action">تنزيل</string>
+    <string name="delete_action">حذف</string>
+    <string name="ocr_engines_section">محركات القراءة الضوئية المدمجة (OCR)</string>
+    <string name="ocr_mlkit_info">قراءة الإنجليزية والإسبانية والكورية واليابانية — مدمجة دون اتصال عبر ML Kit.</string>
+    <string name="ocr_tesseract_info">قراءة النصوص العربية — مدمجة دون اتصال عبر Tesseract (ara.traineddata).</string>
+    <string name="built_in_ready">مدمج وجاهز</string>
+
+    <!-- Settings -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="app_language_section">لغة واجهة التطبيق</string>
+    <string name="app_lang_system">لغة الجهاز الافتراضية</string>
+    <string name="app_lang_en">English</string>
+    <string name="app_lang_ar">العربية</string>
+    <string name="overlay_style_section">نمط طبقة الترجمة</string>
+    <string name="style_bubble_light">فقاعة فاتحة (خلفية بيضاء)</string>
+    <string name="style_bubble_dark">بطاقة داكنة (تباين عالٍ)</string>
+    <string name="style_translucent">صندوق شبه شفاف</string>
+    <string name="reading_order_section">اتجاه قراءة القصص المصوّرة / المانجا</string>
+    <string name="reading_ltr">من اليسار إلى اليمين (ملفات عادية)</string>
+    <string name="reading_rtl">من اليمين إلى اليسار (عربي / مانجا)</string>
+    <string name="storage_section">الذاكرة المؤقتة والتخزين</string>
+    <string name="clear_cache_button">مسح ذاكرة الترجمة المؤقتة</string>
+    <string name="cache_cleared_toast">تم مسح ذاكرة الترجمة المؤقتة</string>
+    <string name="about_section">عن التطبيق</string>
+    <string name="about_description">مترجم PDF و CBZ يعمل بدون إنترنت بالكامل ويدعم خمس لغات فقط: العربية، الإنجليزية، الإسبانية، الكورية، واليابانية.</string>
+</resources>
